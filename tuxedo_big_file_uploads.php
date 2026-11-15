@@ -112,6 +112,7 @@ class BigFileUploads {
         $this->max_upload_size = wp_max_upload_size();
         register_activation_hook( __FILE__, array( $this, 'on_plugin_activation' ) );
         register_deactivation_hook( __FILE__, array( 'Big_File_Uploads_Email_Digest', 'unschedule' ) );
+        add_action( 'admin_init', array( $this, 'protect_existing_temp_dir' ) );
         add_action( 'init', array( $this, 'load_textdomain' ) );
         add_action( 'admin_notices', array( $this, 'init_review_notice' ) );
         add_filter( 'plupload_init', array( $this, 'filter_plupload_settings' ) );
@@ -511,7 +512,7 @@ class BigFileUploads {
         //debugging
         if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
             $size = file_exists( $filePath ) ? size_format( filesize( $filePath ), 3 ) : '0 B';
-            error_log( "BFU: Processing \"$fileName\" part $current_part of $chunks as $filePath. $size processed so far." );
+            error_log( "BFU: Processing \"$fileName\" part $current_part of $chunks. $size processed so far." );
         }
 
         $tuxbfu_max_upload_size = $this->get_upload_limit( $fileName );
@@ -552,7 +553,7 @@ class BigFileUploads {
                 error_log( "BFU: Error reading uploaded part $current_part of $chunks." );
                 $message = sprintf( __( 'There was an error reading uploaded part %d of %d.', 'tuxedo-big-file-uploads' ), $current_part, $chunks );
             } else {
-                error_log( "BFU: Failed to open output stream $filePath to write part $current_part of $chunks." );
+                error_log( "BFU: Failed to open output stream to write part $current_part of $chunks." );
                 $message = $appended->get_error_message();
             }
 
@@ -700,8 +701,10 @@ class BigFileUploads {
     /**
      * Get the temp file path an upload's chunks are assembled into.
      *
-     * Keyed by blog ID and filename hash so concurrent uploads of different files, and uploads of
-     * the same filename on different sites of a network, never share a temp file.
+     * The name is `<blog id>-<user id>-<hmac>.part`. The HMAC (sha256, keyed with wp_salt()) covers
+     * the blog ID, user ID and filename, so each user on each site gets their own temp file, one
+     * user can never append to or finalize another user's upload, and the name cannot be computed
+     * from the filename without the site's secret keys.
      *
      * @param  string       $file_name  The name of the file being uploaded.
      * @param  string|null  $temp_dir   Optional. Defaults to temp_dir().
@@ -715,11 +718,19 @@ class BigFileUploads {
             $temp_dir = $this->temp_dir();
         }
 
-        return sprintf( '%s/%d-%s.part', $temp_dir, get_current_blog_id(), sha1( $file_name ) );
+        $blog_id = get_current_blog_id();
+        $user_id = get_current_user_id();
+        $hash    = hash_hmac( 'sha256', $blog_id . '|' . $user_id . '|' . $file_name, wp_salt() );
+
+        return sprintf( '%s/%d-%d-%s.part', $temp_dir, $blog_id, $user_id, $hash );
     }
 
     /**
-     * Create the temp directory if needed and protect it from browsing.
+     * Create the temp directory if needed and protect it from browsing and direct downloads.
+     *
+     * Writes index.php, an .htaccess deny (Apache 2.4 and 2.2) and a web.config deny for .part
+     * files (IIS). Each is only written when missing, so this is idempotent and also adds the
+     * deny files to a directory created by an older version. nginx ignores both files, see readme.
      *
      * @param  string  $temp_dir  Directory to create.
      *
@@ -733,13 +744,53 @@ class BigFileUploads {
             wp_mkdir_p( $temp_dir );
         }
 
-        // Protect temp directory from browsing.
-        $index_pathname = $temp_dir . '/index.php';
-        if ( ! file_exists( $index_pathname ) ) {
-            $file = fopen( $index_pathname, 'w' );
-            if ( false !== $file ) {
-                fwrite( $file, "<?php\n// Silence is golden.\n" );
-                fclose( $file );
+        // Protect temp directory from browsing and direct downloads.
+        $guards = array(
+            'index.php'  => "<?php\n// Silence is golden.\n",
+            '.htaccess'  => "<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n\tOrder deny,allow\n\tDeny from all\n</IfModule>\n",
+            'web.config' => "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<configuration>\n\t<system.webServer>\n\t\t<security>\n\t\t\t<requestFiltering>\n\t\t\t\t<fileExtensions>\n\t\t\t\t\t<add fileExtension=\".part\" allowed=\"false\" />\n\t\t\t\t</fileExtensions>\n\t\t\t</requestFiltering>\n\t\t</security>\n\t</system.webServer>\n</configuration>\n",
+        );
+        foreach ( $guards as $name => $contents ) {
+            $pathname = $temp_dir . '/' . $name;
+            if ( ! file_exists( $pathname ) ) {
+                $file = @fopen( $pathname, 'w' );
+                if ( false !== $file ) {
+                    fwrite( $file, $contents );
+                    fclose( $file );
+                }
+            }
+        }
+    }
+
+    /**
+     * Add the deny files to a temp directory left by an older version, without waiting for the next
+     * upload, and delete the part files that version left under its guessable names.
+     *
+     * Older part files can never be resumed because the name format changed. Runs on admin_init,
+     * not during ajax, and only does work while the directory exists without its .htaccess.
+     *
+     * @return void
+     * @since 2.2.4
+     *
+     */
+    public function protect_existing_temp_dir() {
+        if ( wp_doing_ajax() ) {
+            return;
+        }
+
+        $temp_dir = $this->temp_dir();
+        if ( ! @is_dir( $temp_dir ) || file_exists( $temp_dir . '/.htaccess' ) ) {
+            return;
+        }
+
+        $this->prepare_temp_dir( $temp_dir );
+
+        $files = glob( $temp_dir . '/*.part' );
+        if ( is_array( $files ) ) {
+            foreach ( $files as $file ) {
+                if ( preg_match( '/^\d+-[0-9a-f]{40}\.part$/', basename( $file ) ) ) {
+                    @unlink( $file );
+                }
             }
         }
     }
