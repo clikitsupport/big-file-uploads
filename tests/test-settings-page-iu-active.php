@@ -89,4 +89,11 @@ class Test_BFU_Settings_Page_IU_Active extends BFU_TestCase {
 		$this->assertArrayNotHasKey( 'bfu_video_notice', $settings['filters'] );
 		$this->assertFalse( $this->bfu()->should_promote_video_hosting() );
 	}
+
+	public function test_big_upload_note_is_silent_when_infinite_uploads_is_active() {
+		$settings = apply_filters( 'plupload_init', [] );
+
+		$this->assertArrayNotHasKey( 'bfu_big_upload', $settings['filters'] );
+		$this->assertFalse( $this->bfu()->should_promote_big_upload() );
+	}
 }
