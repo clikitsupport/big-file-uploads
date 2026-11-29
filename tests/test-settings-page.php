@@ -134,6 +134,81 @@ class Test_BFU_Settings_Page extends BFU_TestCase {
 		$this->assertNotEmpty( $this->render() );
 	}
 
+	/*
+	 * ---------------------------------------------------------------------
+	 * The upgrade card under the scan results
+	 * ---------------------------------------------------------------------
+	 */
+
+	/**
+	 * Store a finished scan with the given bytes per type, one file each.
+	 *
+	 * @param int[] $bytes_by_type Bytes keyed by file type.
+	 *
+	 * @return void
+	 */
+	private function seed_scan( array $bytes_by_type ) {
+		$types = [];
+		foreach ( $bytes_by_type as $type => $bytes ) {
+			$types[ $type ] = (object) [ 'size' => $bytes, 'files' => 1 ];
+		}
+
+		update_site_option( 'tuxbfu_file_scan', [ 'scan_finished' => time(), 'types' => $types ] );
+	}
+
+	public function test_scan_card_quotes_the_libraries_own_size_and_file_count() {
+		$this->seed_scan( [ 'image' => 3 * GB_IN_BYTES, 'document' => GB_IN_BYTES ] );
+
+		$upsell = $this->bfu()->get_scan_upsell( 4 * GB_IN_BYTES, 2 );
+
+		$this->assertSame( 'Your Media Library is 4.0 GB across 2 files', $upsell['heading'] );
+		$this->assertSame( '', $upsell['url'], 'Without much video, the card still opens the upgrade modal.' );
+	}
+
+	public function test_scan_card_points_at_video_hosting_when_video_is_half_the_library() {
+		$this->seed_scan( [ 'video' => 3 * GB_IN_BYTES, 'image' => GB_IN_BYTES ] );
+
+		$upsell = $this->bfu()->get_scan_upsell( 4 * GB_IN_BYTES, 2 );
+
+		$this->assertSame( 'Video is 3.0 GB (75%) of your 4.0 GB Media Library', $upsell['heading'] );
+		$this->assertStringContainsString( 'features/video-hosting/', $upsell['url'] );
+		$this->assertStringContainsString( 'utm_content=scan_results', $upsell['url'] );
+	}
+
+	public function test_scan_card_keeps_the_general_pitch_when_video_is_under_half() {
+		$this->seed_scan( [ 'video' => GB_IN_BYTES, 'image' => 3 * GB_IN_BYTES ] );
+
+		$upsell = $this->bfu()->get_scan_upsell( 4 * GB_IN_BYTES, 2 );
+
+		$this->assertStringStartsWith( 'Your Media Library is', $upsell['heading'] );
+	}
+
+	public function test_scan_card_drops_video_hosting_when_the_video_nudge_is_switched_off() {
+		// One filter turns off every video hosting nudge, the uploader's and this one.
+		$this->seed_scan( [ 'video' => 3 * GB_IN_BYTES, 'image' => GB_IN_BYTES ] );
+
+		add_filter( 'bfu_promote_video_hosting', '__return_false' );
+		$upsell = $this->bfu()->get_scan_upsell( 4 * GB_IN_BYTES, 2 );
+		remove_filter( 'bfu_promote_video_hosting', '__return_false' );
+
+		$this->assertStringStartsWith( 'Your Media Library is', $upsell['heading'] );
+	}
+
+	public function test_scan_card_keeps_the_generic_copy_for_an_empty_library() {
+		$upsell = $this->bfu()->get_scan_upsell( 0, 0 );
+
+		$this->assertSame( 'Want unlimited storage space?', $upsell['heading'] );
+	}
+
+	public function test_scan_results_render_the_video_hosting_link() {
+		$this->seed_scan( [ 'video' => 3 * GB_IN_BYTES, 'image' => GB_IN_BYTES ] );
+
+		$html = $this->render();
+
+		$this->assertStringContainsString( 'Video is 3.0 GB (75%) of your 4.0 GB Media Library', $html );
+		$this->assertStringContainsString( 'See Video Hosting', $html );
+	}
+
 	public function test_settings_page_denies_users_without_the_capability() {
 		wp_set_current_user( self::factory()->user->create( [ 'role' => 'author' ] ) );
 
