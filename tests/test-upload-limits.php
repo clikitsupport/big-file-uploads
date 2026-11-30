@@ -595,6 +595,80 @@ class Test_BFU_Upload_Limits extends BFU_TestCase {
 		$this->assertArrayNotHasKey( 'bfu_video_notice', $settings['filters'] );
 	}
 
+	public function test_plupload_settings_hand_the_big_upload_note_the_hosts_own_limit() {
+		$this->login_as( 'administrator' );
+		$this->set_max_upload_size( 64 * MB_IN_BYTES );
+
+		$settings = apply_filters( 'plupload_init', [] );
+
+		$this->assertSame(
+			64 * MB_IN_BYTES,
+			$settings['filters']['bfu_big_upload'],
+			'The note is about files the host alone would have refused, so it needs the unfiltered limit.'
+		);
+	}
+
+	public function test_big_upload_note_is_withheld_from_users_who_cannot_act_on_it() {
+		$this->login_as( 'author' );
+
+		$settings = apply_filters( 'plupload_init', [] );
+
+		$this->assertArrayNotHasKey( 'bfu_big_upload', $settings['filters'] );
+	}
+
+	public function test_big_upload_note_is_not_offered_again_once_seen() {
+		$user_id = $this->login_as( 'administrator' );
+		update_user_option( $user_id, 'bfu_big_upload_notice_seen', 1, true );
+
+		$settings = apply_filters( 'plupload_init', [] );
+
+		$this->assertArrayNotHasKey( 'bfu_big_upload', $settings['filters'], 'The note is shown once per user, ever.' );
+	}
+
+	public function test_big_upload_note_can_be_switched_off_by_filter() {
+		$this->login_as( 'administrator' );
+
+		add_filter( 'bfu_promote_big_upload', '__return_false' );
+		$settings = apply_filters( 'plupload_init', [] );
+		remove_filter( 'bfu_promote_big_upload', '__return_false' );
+
+		$this->assertArrayNotHasKey( 'bfu_big_upload', $settings['filters'] );
+	}
+
+	public function test_uploader_script_carries_the_big_upload_copy() {
+		$this->login_as( 'administrator' );
+		add_filter( 'bfu_promote_video_hosting', '__return_false' );
+
+		$this->bfu()->enqueue_upload_limits();
+		remove_filter( 'bfu_promote_video_hosting', '__return_false' );
+
+		$this->assertTrue(
+			wp_script_is( 'bfu-upload-limits', 'enqueued' ),
+			'With no type limits and no video note, the big upload note alone still needs the script.'
+		);
+		$this->assertStringContainsString(
+			'keeps big files off it',
+			wp_scripts()->get_data( 'bfu-upload-limits', 'data' )
+		);
+	}
+
+	public function test_seen_endpoint_records_the_big_upload_note_for_good() {
+		$user_id           = $this->login_as( 'administrator' );
+		$_REQUEST['nonce'] = wp_create_nonce( 'bfu_big_upload_seen' );
+
+		ob_start();
+		try {
+			$this->bfu()->ajax_big_upload_seen();
+		} catch ( WPDieException $e ) {
+			// wp_send_json_success() ends the request.
+		}
+		ob_end_clean();
+		unset( $_REQUEST['nonce'] );
+
+		$this->assertEquals( 1, get_user_option( 'bfu_big_upload_notice_seen', $user_id ) );
+		$this->assertFalse( $this->bfu()->should_promote_big_upload() );
+	}
+
 	public function test_video_notice_never_blocks_the_upload_limit_filters() {
 		// The notice rides alongside the size filters; it must not disturb them.
 		$this->login_as( 'administrator' );

@@ -148,6 +148,9 @@ class BigFileUploads {
             add_action( 'wp_ajax_bfu_subscribe_dismiss', [ $this, 'ajax_subscribe_dismiss' ] );
         }
 
+        // Outside the main-site block: a network admin can upload big files on any site.
+        add_action( 'wp_ajax_bfu_big_upload_seen', [ $this, 'ajax_big_upload_seen' ] );
+
         if ( is_multisite() ) {
             add_action( 'network_admin_notices', [ $this, 'upgrade_notice' ] );
         } else {
@@ -224,6 +227,12 @@ class BigFileUploads {
         // anything - it just lets the front end know a video is worth commenting on.
         if ( $this->should_promote_video_hosting() ) {
             $plupload_settings['filters']['bfu_video_notice'] = true;
+        }
+
+        // Same idea for the big upload note: the filter hands the uploader the host's own
+        // limit, and the front end waits for a file above it to finish.
+        if ( $this->should_promote_big_upload() ) {
+            $plupload_settings['filters']['bfu_big_upload'] = (int) $this->max_upload_size;
         }
 
         $plupload_settings['url']                      = admin_url( 'admin-ajax.php' );
@@ -1389,6 +1398,51 @@ class BigFileUploads {
     }
 
     /**
+     * Whether to show the one-time note after an upload bigger than the host allows.
+     *
+     * That upload is the moment the plugin has just done its job, so it is the one place
+     * the Infinite Uploads pitch is about the file in front of the user. It is shown once
+     * per user, ever: the front end reports back as soon as it appears.
+     *
+     * @return bool
+     * @since 2.2.3
+     */
+    public function should_promote_big_upload() {
+        $promote = ! $this->is_infinite_uploads_active()
+                   && current_user_can( $this->capability )
+                   && ! get_user_option( 'bfu_big_upload_notice_seen', get_current_user_id() );
+
+        /**
+         * Filter whether the uploader shows the one-time note after a big upload.
+         *
+         * @param  bool  $promote  Whether to show the note when a file above the host's limit finishes.
+         *
+         * @since 2.2.3
+         */
+        return (bool) apply_filters( 'bfu_promote_big_upload', $promote );
+    }
+
+    /**
+     * AJAX endpoint the uploader calls once the big upload note has been shown.
+     *
+     * Stored network wide, so a user sees the note once across every site.
+     *
+     * @return void
+     * @since 2.2.3
+     */
+    public function ajax_big_upload_seen() {
+        check_ajax_referer( 'bfu_big_upload_seen', 'nonce' );
+
+        if ( ! current_user_can( $this->capability ) ) {
+            wp_send_json_error();
+        }
+
+        update_user_option( get_current_user_id(), 'bfu_big_upload_notice_seen', 1, true );
+
+        wp_send_json_success();
+    }
+
+    /**
      * Load the front-end guard for per-type limits.
      *
      * @since 2.2.0
@@ -1396,8 +1450,9 @@ class BigFileUploads {
     public function enqueue_upload_limits() {
         $type_limits   = $this->get_type_limit_map();
         $promote_video = $this->should_promote_video_hosting();
+        $promote_big   = $this->should_promote_big_upload();
 
-        if ( empty( $type_limits ) && ! $promote_video ) {
+        if ( empty( $type_limits ) && ! $promote_video && ! $promote_big ) {
             return;
         }
 
@@ -1422,6 +1477,18 @@ class BigFileUploads {
                 'message' => __( 'Heads up: hosting video in WordPress slows your site and fills your storage.', 'tuxedo-big-file-uploads' ),
                 'link'    => __( 'Stream it with Infinite Uploads Video Hosting', 'tuxedo-big-file-uploads' ),
                 'url'     => $this->api_url( 'features/video-hosting/?utm_source=bfu_plugin&utm_medium=plugin&utm_campaign=bfu_plugin&utm_term=video_hosting&utm_content=uploader' ),
+            );
+        }
+
+        if ( $promote_big ) {
+            $data['big'] = array(
+                /* translators: %s: size of the file that just finished uploading, e.g. "2.4 GB" */
+                'message' => __( 'That %s file is on your server now. Infinite Uploads keeps big files off it.', 'tuxedo-big-file-uploads' ),
+                'link'    => __( 'See how', 'tuxedo-big-file-uploads' ),
+                'url'     => $this->api_url( 'pricing/?utm_source=bfu_plugin&utm_medium=plugin&utm_campaign=bfu_plugin&utm_term=big_upload&utm_content=uploader' ),
+                'dismiss' => __( 'Dismiss', 'tuxedo-big-file-uploads' ),
+                'ajaxurl' => admin_url( 'admin-ajax.php' ),
+                'nonce'   => wp_create_nonce( 'bfu_big_upload_seen' ),
             );
         }
 

@@ -9,6 +9,9 @@
  * A second filter watches for video files and drops a short note next to the
  * uploader's size text. It never rejects anything: raising the limit does let the
  * video through, it just is not the right home for it.
+ *
+ * A third shows a one-time note once an upload bigger than the host's own limit
+ * finishes, the moment the plugin has just done its job.
  */
 ( function ( window ) {
 	'use strict';
@@ -182,6 +185,141 @@
 	plupload.addFileFilter( 'bfu_video_notice', function ( enabled, file, cb ) {
 		if ( enabled && 'video' === typeForName( file.name ) ) {
 			showVideoNotice();
+		}
+
+		// Informational only - every file passes.
+		cb( true );
+	} );
+
+	/*
+	 * The one-time note after an upload bigger than the host allows. The filter only
+	 * sees files joining the queue, so it uses that to reach the uploader and waits
+	 * there for a big file to actually finish.
+	 */
+	var bigShown = false;
+
+	/**
+	 * Did the server accept the upload? The media modal gets JSON with a success
+	 * flag; Media > Add New gets the bare attachment ID, or an error div.
+	 */
+	function uploadSucceeded( response ) {
+		var text = response && typeof response.response === 'string' ? response.response : '';
+
+		try {
+			var json = JSON.parse( text );
+
+			if ( json && typeof json === 'object' ) {
+				return true === json.success;
+			}
+		} catch ( e ) {}
+
+		return /^\s*\d+\s*$/.test( text );
+	}
+
+	/**
+	 * Where the note goes. Above the uploader when it is on screen; in the media
+	 * modal the frame switches to the library once a file lands, so there it goes
+	 * at the top of the sidebar that now shows the new file.
+	 */
+	function placeBigNotice( notice ) {
+		var anchor = sizeLine();
+
+		if ( anchor && anchor.parentNode && anchor.offsetParent !== null ) {
+			place( notice, anchor );
+			return true;
+		}
+
+		var sidebars = document.querySelectorAll( '.media-modal .media-sidebar' );
+		var i;
+
+		for ( i = 0; i < sidebars.length; i++ ) {
+			if ( sidebars[ i ].offsetParent !== null ) {
+				sidebars[ i ].insertBefore( notice, sidebars[ i ].firstChild );
+				return true;
+			}
+		}
+
+		if ( anchor && anchor.parentNode ) {
+			place( notice, anchor );
+			return true;
+		}
+
+		return false;
+	}
+
+	function showBigNotice( file ) {
+		var cfg = data.big;
+
+		if ( bigShown || ! cfg || ! cfg.message ) {
+			return;
+		}
+
+		var notice = document.createElement( 'div' );
+
+		notice.className     = 'bfu-big-upload-notice';
+		notice.style.cssText = NOTICE_CSS;
+
+		var body = document.createElement( 'span' );
+
+		body.style.cssText = 'flex:1 1 auto;';
+		body.appendChild( document.createTextNode( cfg.message.replace( '%s', formatBytes( file.size ) ) + ' ' ) );
+
+		if ( cfg.url && cfg.link ) {
+			var link = document.createElement( 'a' );
+
+			link.href          = cfg.url;
+			link.target        = '_blank';
+			link.rel           = 'noopener';
+			link.textContent   = cfg.link;
+			link.style.cssText = 'font-weight:600;color:#1c6f9c;';
+
+			body.appendChild( link );
+		}
+
+		notice.appendChild( body );
+
+		var close = document.createElement( 'button' );
+
+		close.type          = 'button';
+		close.className     = 'button-link';
+		close.setAttribute( 'aria-label', cfg.dismiss || 'Dismiss' );
+		close.innerHTML     = '<span class="dashicons dashicons-no-alt" aria-hidden="true"></span>';
+		close.style.cssText = 'flex:0 0 auto;color:#787c82;text-decoration:none;';
+		close.addEventListener( 'click', function () {
+			notice.parentNode && notice.parentNode.removeChild( notice );
+		} );
+
+		notice.appendChild( close );
+
+		if ( ! placeBigNotice( notice ) ) {
+			return;
+		}
+
+		bigShown = true;
+
+		// Once, ever: record it as soon as it is on screen, not when it is dismissed.
+		if ( cfg.ajaxurl && cfg.nonce && window.fetch ) {
+			var form = new window.FormData();
+
+			form.append( 'action', 'bfu_big_upload_seen' );
+			form.append( 'nonce', cfg.nonce );
+
+			window.fetch( cfg.ajaxurl, { method: 'POST', body: form, credentials: 'same-origin' } );
+		}
+	}
+
+	plupload.addFileFilter( 'bfu_big_upload', function ( threshold, file, cb ) {
+		var uploader = this;
+		var limit    = parseInt( threshold, 10 );
+
+		if ( limit > 0 && ! uploader.bfuBigUploadBound ) {
+			uploader.bfuBigUploadBound = true;
+
+			uploader.bind( 'FileUploaded', function ( up, done, response ) {
+				if ( done.size > limit && uploadSucceeded( response ) ) {
+					showBigNotice( done );
+				}
+			} );
 		}
 
 		// Informational only - every file passes.
