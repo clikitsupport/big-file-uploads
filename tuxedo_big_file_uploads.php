@@ -1398,6 +1398,63 @@ class BigFileUploads {
     }
 
     /**
+     * The upgrade card under the scan results, worded from the site's own scan.
+     *
+     * When video is at least half the library by size, the card points at video hosting
+     * instead, since that is what would free the most space. An empty scan keeps the
+     * generic copy, as there are no numbers to quote.
+     *
+     * @param  int  $total_storage  Bytes across every scanned type.
+     * @param  int  $total_files    Files across every scanned type.
+     *
+     * @return array heading, text, label, and url (empty url means open the upgrade modal).
+     * @since 2.2.3
+     */
+    public function get_scan_upsell( $total_storage, $total_files ) {
+        $total_storage = (int) $total_storage;
+        $total_files   = (int) $total_files;
+
+        if ( $total_storage <= 0 || $total_files <= 0 ) {
+            return array(
+                'heading' => __( 'Want unlimited storage space?', 'tuxedo-big-file-uploads' ),
+                'text'    => __( 'Move your media files to the Infinite Uploads cloud to save storage space, bandwidth, improve performance, and free you from hosting limits.', 'tuxedo-big-file-uploads' ),
+                'label'   => __( 'More Info', 'tuxedo-big-file-uploads' ),
+                'url'     => '',
+            );
+        }
+
+        $types       = $this->get_filetypes( false );
+        $video_bytes = isset( $types['video'] ) ? (int) $types['video']->size : 0;
+
+        if ( $video_bytes * 2 >= $total_storage && $this->should_promote_video_hosting() ) {
+            return array(
+                'heading' => sprintf(
+                    /* translators: 1: video storage, e.g. "9.1 GB", 2: share of the library, e.g. "64%", 3: total library size */
+                    __( 'Video is %1$s (%2$s) of your %3$s Media Library', 'tuxedo-big-file-uploads' ),
+                    size_format( $video_bytes, 1 ),
+                    number_format_i18n( round( $video_bytes / $total_storage * 100 ) ) . '%',
+                    size_format( $total_storage, 1 )
+                ),
+                'text'    => __( 'Hosting video in WordPress slows your site and fills your storage. Infinite Uploads Video Hosting streams it instead.', 'tuxedo-big-file-uploads' ),
+                'label'   => __( 'See Video Hosting', 'tuxedo-big-file-uploads' ),
+                'url'     => $this->api_url( 'features/video-hosting/?utm_source=bfu_plugin&utm_medium=plugin&utm_campaign=bfu_plugin&utm_term=video_hosting&utm_content=scan_results' ),
+            );
+        }
+
+        return array(
+            'heading' => sprintf(
+                /* translators: 1: library size, e.g. "14.2 GB", 2: number of files */
+                _n( 'Your Media Library is %1$s across %2$s file', 'Your Media Library is %1$s across %2$s files', $total_files, 'tuxedo-big-file-uploads' ),
+                size_format( $total_storage, 1 ),
+                number_format_i18n( $total_files )
+            ),
+            'text'    => __( 'Move it to the Infinite Uploads cloud to free up space on your server, cut bandwidth, and serve every file faster.', 'tuxedo-big-file-uploads' ),
+            'label'   => __( 'More Info', 'tuxedo-big-file-uploads' ),
+            'url'     => '',
+        );
+    }
+
+    /**
      * Whether to show the one-time note after an upload bigger than the host allows.
      *
      * That upload is the moment the plugin has just done its job, so it is the one place

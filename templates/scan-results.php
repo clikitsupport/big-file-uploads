@@ -84,11 +84,16 @@ $bfu_iu_cloud = plugins_url( '/assets/img/iu-logo-blue.svg', dirname( __FILE__ )
 				<span class="bfu-results__upgrade-icon" aria-hidden="true">
 					<img src="<?php echo esc_url( $bfu_iu_cloud ); ?>" alt="" width="42" height="42" />
 				</span>
+				<?php $bfu_upsell = $this->get_scan_upsell( $total_storage, $total_files ); ?>
 				<div class="bfu-results__upgrade-text">
-					<h4><?php esc_html_e( 'Want unlimited storage space?', 'tuxedo-big-file-uploads' ); ?></h4>
-					<p><?php esc_html_e( 'Move your media files to the Infinite Uploads cloud to save storage space, bandwidth, improve performance, and free you from hosting limits.', 'tuxedo-big-file-uploads' ); ?></p>
+					<h4><?php echo esc_html( $bfu_upsell['heading'] ); ?></h4>
+					<p><?php echo esc_html( $bfu_upsell['text'] ); ?></p>
 				</div>
-				<button type="button" class="btn text-nowrap btn-primary btn-lg" data-toggle="modal" data-target="#upgrade-modal"><?php esc_html_e( 'More Info', 'tuxedo-big-file-uploads' ); ?></button>
+				<?php if ( $bfu_upsell['url'] ) : ?>
+					<a class="btn text-nowrap btn-primary btn-lg" href="<?php echo esc_url( $bfu_upsell['url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $bfu_upsell['label'] ); ?></a>
+				<?php else : ?>
+					<button type="button" class="btn text-nowrap btn-primary btn-lg" data-toggle="modal" data-target="#upgrade-modal"><?php echo esc_html( $bfu_upsell['label'] ); ?></button>
+				<?php endif; ?>
 			</div>
 		</div>
 
