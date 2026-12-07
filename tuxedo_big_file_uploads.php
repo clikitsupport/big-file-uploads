@@ -126,6 +126,11 @@ class BigFileUploads {
         add_action( 'enqueue_block_editor_assets', array( $this, 'gutenberg_notice' ) );
         add_filter( 'block_editor_settings_all', array( $this, 'gutenberg_size_filter' ) );
 
+        // WP 7.2 sends Media > Add New and Media Library uploads through the client-side
+        // pipeline (REST, one request per file) in Chrome on HTTPS sites. That skips our
+        // chunker, so anything over the host limit fails. Keep them on plupload.
+        add_filter( 'wp_client_side_media_processing_enabled', '__return_false' );
+
 
         //single site
         add_action( 'admin_menu', [ $this, 'admin_menu' ] );
