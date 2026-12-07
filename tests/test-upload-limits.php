@@ -784,4 +784,15 @@ class Test_BFU_Upload_Limits extends BFU_TestCase {
 
 		$this->assertSame( [], $this->bfu()->get_type_limit_map() );
 	}
+
+	/**
+	 * WP 7.2 routes Media > Add New and Media Library uploads through the client-side pipeline
+	 * (one REST request per file) when this is on, which bypasses the chunker.
+	 */
+	public function test_client_side_media_processing_is_turned_off_so_uploads_stay_chunked() {
+		$this->assertFalse(
+			(bool) apply_filters( 'wp_client_side_media_processing_enabled', true ),
+			'Client-side media processing must stay off, or uploads skip the chunker and fail at the host limit.'
+		);
+	}
 }
