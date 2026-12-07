@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Big File Uploads 2.2.1\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/big-file-uploads\n"
+"Project-Id-Version: Big File Uploads 2.2.3\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/tuxedo-big-file-uploads\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-05T00:38:58+00:00\n"
+"POT-Creation-Date: 2026-12-07T14:24:03+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: tuxedo-big-file-uploads\n"
@@ -17,12 +17,12 @@ msgstr ""
 #. Plugin Name of the plugin
 #: tuxedo_big_file_uploads.php
 #: templates/email-digest.php:80
-#: tuxedo_big_file_uploads.php:287
-#: tuxedo_big_file_uploads.php:1677
-#: tuxedo_big_file_uploads.php:1678
-#: tuxedo_big_file_uploads.php:1688
-#: tuxedo_big_file_uploads.php:1689
-#: tuxedo_big_file_uploads.php:1857
+#: tuxedo_big_file_uploads.php:294
+#: tuxedo_big_file_uploads.php:1746
+#: tuxedo_big_file_uploads.php:1747
+#: tuxedo_big_file_uploads.php:1757
+#: tuxedo_big_file_uploads.php:1758
+#: tuxedo_big_file_uploads.php:1920
 msgid "Big File Uploads"
 msgstr ""
 
@@ -113,8 +113,9 @@ msgid "Learn More"
 msgstr ""
 
 #: classes/class-promo-notice.php:33
-#: tuxedo_big_file_uploads.php:405
-#: tuxedo_big_file_uploads.php:2261
+#: tuxedo_big_file_uploads.php:412
+#: tuxedo_big_file_uploads.php:1491
+#: tuxedo_big_file_uploads.php:2323
 msgid "Dismiss"
 msgstr ""
 
@@ -292,7 +293,7 @@ msgid "Made with %s by Infinite Uploads"
 msgstr ""
 
 #: templates/footer.php:9
-#: tuxedo_big_file_uploads.php:1606
+#: tuxedo_big_file_uploads.php:1675
 msgid "Support"
 msgstr ""
 
@@ -315,9 +316,9 @@ msgstr ""
 
 #: templates/modal-scan.php:18
 #: templates/modal-subscribe.php:15
-#: tuxedo_big_file_uploads.php:1873
-#: tuxedo_big_file_uploads.php:1884
-#: tuxedo_big_file_uploads.php:2287
+#: tuxedo_big_file_uploads.php:1935
+#: tuxedo_big_file_uploads.php:1946
+#: tuxedo_big_file_uploads.php:2349
 msgid "Close"
 msgstr ""
 
@@ -413,18 +414,6 @@ msgstr ""
 msgid "Refresh"
 msgstr ""
 
-#: templates/scan-results.php:88
-msgid "Want unlimited storage space?"
-msgstr ""
-
-#: templates/scan-results.php:89
-msgid "Move your media files to the Infinite Uploads cloud to save storage space, bandwidth, improve performance, and free you from hosting limits."
-msgstr ""
-
-#: templates/scan-results.php:91
-msgid "More Info"
-msgstr ""
-
 #: templates/scan-start.php:32
 msgid "Scan"
 msgstr ""
@@ -475,7 +464,7 @@ msgstr ""
 
 #: templates/settings-filetypes.php:4
 #: templates/settings.php:23
-#: tuxedo_big_file_uploads.php:1605
+#: tuxedo_big_file_uploads.php:1674
 msgid "Settings"
 msgstr ""
 
@@ -576,7 +565,7 @@ msgid "All users upload limit"
 msgstr ""
 
 #: templates/settings.php:111
-#: tuxedo_big_file_uploads.php:1465
+#: tuxedo_big_file_uploads.php:1534
 #, php-format
 msgid "%s upload limit"
 msgstr ""
@@ -629,328 +618,369 @@ msgstr ""
 msgid "Save Changes"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:394
+#: tuxedo_big_file_uploads.php:401
 msgid "Change"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:405
+#: tuxedo_big_file_uploads.php:412
 msgid "Want a faster WordPress site and a media library that stays easy to manage as it grows?"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:405
+#: tuxedo_big_file_uploads.php:412
 msgid "See how Infinite Uploads can help"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:453
-msgid "Tuxedo Big File Uploads has a new maintainer and <strong>new free features</strong>!"
-msgstr ""
-
-#: tuxedo_big_file_uploads.php:457
-msgid "Review your upload settings now, configure different limits per role, or analyze your uploads storage usage."
-msgstr ""
-
-#: tuxedo_big_file_uploads.php:587
-#: tuxedo_big_file_uploads.php:651
+#: tuxedo_big_file_uploads.php:541
+#: tuxedo_big_file_uploads.php:605
 msgid "The file size has exceeded the maximum file size setting."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:599
+#: tuxedo_big_file_uploads.php:553
 #, php-format
 msgid "There was an error reading uploaded part %d of %d."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:853
+#: tuxedo_big_file_uploads.php:807
 msgid "There was an error opening the temp file for writing. Available temp directory space may be exceeded or the temp file was cleaned up before the upload completed."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:866
-#: tuxedo_big_file_uploads.php:881
+#: tuxedo_big_file_uploads.php:820
+#: tuxedo_big_file_uploads.php:835
 msgid "There was an error reading the uploaded part."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:1080
-#: tuxedo_big_file_uploads.php:2467
+#: tuxedo_big_file_uploads.php:1034
+#: tuxedo_big_file_uploads.php:2529
 msgid "Images"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:1081
-#: tuxedo_big_file_uploads.php:2468
+#: tuxedo_big_file_uploads.php:1035
+#: tuxedo_big_file_uploads.php:2530
 msgid "Audio"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:1082
-#: tuxedo_big_file_uploads.php:2469
+#: tuxedo_big_file_uploads.php:1036
+#: tuxedo_big_file_uploads.php:2531
 msgid "Video"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:1083
-#: tuxedo_big_file_uploads.php:2470
+#: tuxedo_big_file_uploads.php:1037
+#: tuxedo_big_file_uploads.php:2532
 msgid "Documents"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:1084
-#: tuxedo_big_file_uploads.php:2471
+#: tuxedo_big_file_uploads.php:1038
+#: tuxedo_big_file_uploads.php:2533
 msgid "Archives"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:1088
-#: tuxedo_big_file_uploads.php:2472
+#: tuxedo_big_file_uploads.php:1042
+#: tuxedo_big_file_uploads.php:2534
 msgid "Code"
 msgstr ""
 
+#: tuxedo_big_file_uploads.php:1364
+msgid "Want unlimited storage space?"
+msgstr ""
+
+#: tuxedo_big_file_uploads.php:1365
+msgid "Move your media files to the Infinite Uploads cloud to save storage space, bandwidth, improve performance, and free you from hosting limits."
+msgstr ""
+
+#: tuxedo_big_file_uploads.php:1366
+#: tuxedo_big_file_uploads.php:1397
+msgid "More Info"
+msgstr ""
+
+#. translators: 1: video storage, e.g. "9.1 GB", 2: share of the library, e.g. "64%", 3: total library size
+#: tuxedo_big_file_uploads.php:1378
+#, php-format
+msgid "Video is %1$s (%2$s) of your %3$s Media Library"
+msgstr ""
+
+#: tuxedo_big_file_uploads.php:1383
+msgid "Hosting video in WordPress slows your site and fills your storage. Infinite Uploads Video Hosting streams it instead."
+msgstr ""
+
+#: tuxedo_big_file_uploads.php:1384
+msgid "See Video Hosting"
+msgstr ""
+
+#. translators: 1: library size, e.g. "14.2 GB", 2: number of files
+#: tuxedo_big_file_uploads.php:1392
+#, php-format
+msgid "Your Media Library is %1$s across %2$s file"
+msgid_plural "Your Media Library is %1$s across %2$s files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: tuxedo_big_file_uploads.php:1396
+msgid "Move it to the Infinite Uploads cloud to free up space on your server, cut bandwidth, and serve every file faster."
+msgstr ""
+
 #. translators: 1: file name, 2: file type label, 3: size limit
-#: tuxedo_big_file_uploads.php:1416
+#: tuxedo_big_file_uploads.php:1473
 #, php-format
 msgid "%1$s is bigger than the %2$s limit of %3$s."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:1422
+#: tuxedo_big_file_uploads.php:1479
 msgid "Heads up: hosting video in WordPress slows your site and fills your storage."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:1423
+#: tuxedo_big_file_uploads.php:1480
 msgid "Stream it with Infinite Uploads Video Hosting"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:1447
+#. translators: %s: size of the file that just finished uploading, e.g. "2.4 GB"
+#: tuxedo_big_file_uploads.php:1488
+#, php-format
+msgid "That %s file is on your server now. Infinite Uploads keeps big files off it."
+msgstr ""
+
+#: tuxedo_big_file_uploads.php:1489
+msgid "See how"
+msgstr ""
+
+#: tuxedo_big_file_uploads.php:1516
 msgid "Limits by file type"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:1448
+#: tuxedo_big_file_uploads.php:1517
 msgid "optional - leave blank to use the limit above"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:1463
+#: tuxedo_big_file_uploads.php:1532
 msgid "Inherit"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:1607
+#: tuxedo_big_file_uploads.php:1676
 msgid "Go Pro"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:1723
+#: tuxedo_big_file_uploads.php:1792
 msgid "Are you sure you want to leave this tab? The current bulk action will be canceled and you will need to continue where it left off later."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:1724
+#: tuxedo_big_file_uploads.php:1793
 msgid "Too many server errors. Please try again."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:1725
+#: tuxedo_big_file_uploads.php:1794
 msgid "If you leave this page the sync will be interrupted and you will have to continue where you left off later."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:1762
-#: tuxedo_big_file_uploads.php:1768
-#: tuxedo_big_file_uploads.php:2023
+#: tuxedo_big_file_uploads.php:1825
+#: tuxedo_big_file_uploads.php:1831
+#: tuxedo_big_file_uploads.php:2085
 msgid "Permissions Error: Please refresh the page and try again."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:1872
+#: tuxedo_big_file_uploads.php:1934
 msgid "Settings saved!"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:1883
+#: tuxedo_big_file_uploads.php:1945
 msgid "Please choose a maximum size for each option."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2063
+#: tuxedo_big_file_uploads.php:2125
 msgid "Yes"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2064
+#: tuxedo_big_file_uploads.php:2126
 msgid "No"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2069
+#: tuxedo_big_file_uploads.php:2131
 msgid "What best describes you?"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2072
+#: tuxedo_big_file_uploads.php:2134
 msgid "Digital Agency"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2073
+#: tuxedo_big_file_uploads.php:2135
 msgid "Content Creator"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2074
+#: tuxedo_big_file_uploads.php:2136
 msgid "Hosting Provider"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2075
+#: tuxedo_big_file_uploads.php:2137
 msgid "Ecommerce Store"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2076
+#: tuxedo_big_file_uploads.php:2138
 msgid "Product/Software Company"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2077
+#: tuxedo_big_file_uploads.php:2139
 msgid "Freelancer"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2078
+#: tuxedo_big_file_uploads.php:2140
 msgid "Small Business"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2079
-#: tuxedo_big_file_uploads.php:2473
+#: tuxedo_big_file_uploads.php:2141
+#: tuxedo_big_file_uploads.php:2535
 msgid "Other"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2083
+#: tuxedo_big_file_uploads.php:2145
 msgid "Do you use a media folders plugin?"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2088
+#: tuxedo_big_file_uploads.php:2150
 msgid "Do you use an image optimization plugin?"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2152
+#: tuxedo_big_file_uploads.php:2214
 msgid "Configure Infinite Uploads"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2159
+#: tuxedo_big_file_uploads.php:2221
 msgid "Activate Infinite Uploads"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2166
+#: tuxedo_big_file_uploads.php:2228
 msgid "Install Infinite Uploads"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2182
+#: tuxedo_big_file_uploads.php:2244
 msgid "Cloud Storage"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2183
+#: tuxedo_big_file_uploads.php:2245
 msgid "Store your media securely in the cloud."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2184
+#: tuxedo_big_file_uploads.php:2246
 msgid "Offload your media to the cloud with Infinite Uploads"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2185
+#: tuxedo_big_file_uploads.php:2247
 msgid "Try Infinite Uploads for free for 7 days and reduce server load while improving performance."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2189
+#: tuxedo_big_file_uploads.php:2251
 msgid "Folders"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2190
+#: tuxedo_big_file_uploads.php:2252
 msgid "Organize your media files with folders."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2191
+#: tuxedo_big_file_uploads.php:2253
 msgid "Organize your media library with smart folders"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2192
+#: tuxedo_big_file_uploads.php:2254
 msgid "Try Infinite Uploads for free for 7 days and manage your media files with ease."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2196
+#: tuxedo_big_file_uploads.php:2258
 msgid "Smart Organization"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2197
+#: tuxedo_big_file_uploads.php:2259
 msgid "Drag & drop media to keep your library organized."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2198
+#: tuxedo_big_file_uploads.php:2260
 msgid "Keep your media library effortlessly organized"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2199
+#: tuxedo_big_file_uploads.php:2261
 msgid "Try Infinite Uploads for free for 7 days and drag & drop your media into order."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2203
+#: tuxedo_big_file_uploads.php:2265
 msgid "CDN Delivery and Image Optimization"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2204
+#: tuxedo_big_file_uploads.php:2266
 msgid "Deliver optimized media via a global CDN for faster sites."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2205
+#: tuxedo_big_file_uploads.php:2267
 msgid "Deliver your media faster worldwide with Global CDN"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2206
+#: tuxedo_big_file_uploads.php:2268
 msgid "Try Infinite Uploads for free for 7 days and serve your media through a global CDN."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2210
+#: tuxedo_big_file_uploads.php:2272
 msgid "Advanced Search"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2211
+#: tuxedo_big_file_uploads.php:2273
 msgid "Find the right media instantly with advanced search."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2212
+#: tuxedo_big_file_uploads.php:2274
 msgid "Find any file instantly with advanced media search"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2213
+#: tuxedo_big_file_uploads.php:2275
 msgid "Try Infinite Uploads for free for 7 days and locate the right media in seconds."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2217
+#: tuxedo_big_file_uploads.php:2279
 msgid "Media Scalability"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2218
+#: tuxedo_big_file_uploads.php:2280
 msgid "Handle unlimited growth without limits."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2219
+#: tuxedo_big_file_uploads.php:2281
 msgid "Scale your media storage without limits"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2220
+#: tuxedo_big_file_uploads.php:2282
 msgid "Try Infinite Uploads for free for 7 days and handle unlimited growth effortlessly."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2254
+#: tuxedo_big_file_uploads.php:2316
 msgid "You can move your storage to Cloud on Infinite Uploads"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2255
+#: tuxedo_big_file_uploads.php:2317
 msgid "Try out Infinite Uploads for Free for 7 days and upload your storage to the cloud."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2257
+#: tuxedo_big_file_uploads.php:2319
 msgid "Start Free"
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2301
+#: tuxedo_big_file_uploads.php:2363
 msgid "Learn More About Infinite Uploads"
 msgstr ""
 
 #. translators: %s is a cloud icon.
-#: tuxedo_big_file_uploads.php:2308
+#: tuxedo_big_file_uploads.php:2370
 #, php-format
 msgid "Get 7 days of %s storage, bandwidth, media folders, and more for FREE. Plans starting at just $8.25/mo."
 msgstr ""
 
-#: tuxedo_big_file_uploads.php:2442
+#: tuxedo_big_file_uploads.php:2504
 #, php-format
 msgid "%s file totalling %s"
 msgid_plural "%s files totalling %s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: tuxedo_big_file_uploads.php:2447
+#: tuxedo_big_file_uploads.php:2509
 #, php-format
 msgid "%s / %s File"
 msgid_plural "%s / %s Files"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/block-notice.js:5
+#: assets/js/block-notice.js:17
 msgid "To upload larger files use the upload tab via the Media Library link."
 msgstr ""

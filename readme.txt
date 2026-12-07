@@ -3,7 +3,7 @@ Contributors: bww
 Tags: increase file size limit, increase upload limit, max upload file size, post max size, upload limit, file upload, files uploader, ftp, video uploader, AJAX
 Requires at least: 5.3
 Tested up to: 7.1
-Stable tag: 2.2.2
+Stable tag: 2.2.3
 Requires PHP: 5.6
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -158,6 +158,15 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 6. Increase upload size for built-in file uploader.
 
 == Changelog ==
+
+2.2.3 [2026-12-07]
+----------------------------------------------------------------------
+
+- Fix: WordPress 7.2 compatibility. In Chrome, WordPress 7.2 sends Media Library and Add Media File uploads through a new in-browser pipeline that uploads each image in a single request, so images bigger than your server's upload limit failed.
+- Fix: The block editor's "file too large" error shows the tip to upload larger files through the Media Library again. It stopped showing in WordPress 6.7, when the error wording changed.
+- Update: The storage scan results quote your Media Library's own size and file count, and point to Infinite Uploads Video Hosting when video is at least half of the library.
+- Update: Removed the old "new maintainer" admin notice.
+- Translation updates.
 
 2.2.2 [2026-10-07]
 ----------------------------------------------------------------------
