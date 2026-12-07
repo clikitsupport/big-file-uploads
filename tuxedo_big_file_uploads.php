@@ -144,18 +144,11 @@ class BigFileUploads {
         if ( is_main_site() ) {
             add_action( 'wp_ajax_bfu_file_scan', [ $this, 'ajax_file_scan' ] );
             add_action( 'wp_ajax_bfu_upload_dismiss', [ $this, 'ajax_upload_dismiss' ] );
-            add_action( 'wp_ajax_bfu_upgrade_dismiss', [ $this, 'ajax_upgrade_dismiss' ] );
             add_action( 'wp_ajax_bfu_subscribe_dismiss', [ $this, 'ajax_subscribe_dismiss' ] );
         }
 
         // Outside the main-site block: a network admin can upload big files on any site.
         add_action( 'wp_ajax_bfu_big_upload_seen', [ $this, 'ajax_big_upload_seen' ] );
-
-        if ( is_multisite() ) {
-            add_action( 'network_admin_notices', [ $this, 'upgrade_notice' ] );
-        } else {
-            add_action( 'admin_notices', [ $this, 'upgrade_notice' ] );
-        }
 
         require_once dirname( __FILE__ ) . '/classes/class-file-scan.php';
         require_once dirname( __FILE__ ) . '/classes/class-email-digest.php';
@@ -434,44 +427,6 @@ class BigFileUploads {
     }
 
     /**
-     * Output one time upgrade notice to previous users.
-     *
-     * @since 2.0
-     */
-    public function upgrade_notice() {
-        if ( ! current_user_can( $this->capability ) ) {
-            return;
-        }
-        $old_max_upload_size = get_site_option( 'tuxbfu_max_upload_size' );
-        if ( $old_max_upload_size !== false ) {
-            $dismissed = get_user_option( 'bfu_upgrade_notice_dismissed', get_current_user_id() );
-            if ( ! $dismissed ) {
-                ?>
-                <script>
-					(function ($) {
-						'use strict';
-						$(function () {
-							$('.bfu-upgrade-notice').on('click', '.notice-dismiss', function (event, el) {
-								$.get(ajaxurl + '?action=bfu_upgrade_dismiss');
-							});
-						});
-					})(jQuery);
-                </script>
-                <div class="bfu-upgrade-notice notice notice-info is-dismissible">
-                    <p><?php
-                        _e( 'Tuxedo Big File Uploads has a new maintainer and <strong>new free features</strong>!', 'tuxedo-big-file-uploads' ); ?>
-                        <a
-                                href="<?php
-                                echo esc_url( $this->settings_url() ); ?>"><?php
-                            esc_html_e( 'Review your upload settings now, configure different limits per role, or analyze your uploads storage usage.', 'tuxedo-big-file-uploads' ); ?></a>
-                    </p>
-                </div>
-                <?php
-            }
-        }
-    }
-
-    /**
      * AJAX endpoint to dismiss upload page notice.
      *
      * @since 2.0
@@ -482,21 +437,6 @@ class BigFileUploads {
         }
 
         update_user_option( get_current_user_id(), 'bfu_notice_dismissed', 1 );
-
-        wp_send_json_success();
-    }
-
-    /**
-     * AJAX endpoint to dismiss upgrade notice.
-     *
-     * @since 2.0
-     */
-    public function ajax_upgrade_dismiss() {
-        if ( ! current_user_can( $this->capability ) ) {
-            wp_send_json_error();
-        }
-
-        update_user_option( get_current_user_id(), 'bfu_upgrade_notice_dismissed', 1 );
 
         wp_send_json_success();
     }
@@ -1852,12 +1792,6 @@ class BigFileUploads {
         $data['default_upload_size'] = $this->max_upload_size;
 
         wp_localize_script( 'bfu-js', 'bfu_data', $data );
-
-        //disable one time upgrade notice
-        $dismissed = get_user_option( 'bfu_upgrade_notice_dismissed', get_current_user_id() );
-        if ( ! $dismissed ) {
-            update_user_option( get_current_user_id(), 'bfu_upgrade_notice_dismissed', 1 );
-        }
     }
 
     /**
@@ -1985,7 +1919,6 @@ class BigFileUploads {
             //for testing
             if ( isset( $_GET['undismiss'] ) ) {
                 delete_user_option( get_current_user_id(), 'bfu_notice_dismissed' );
-                delete_user_option( get_current_user_id(), 'bfu_upgrade_notice_dismissed' );
                 delete_user_option( get_current_user_id(), 'bfu_subscribe_notice_dismissed' );
             }
 
