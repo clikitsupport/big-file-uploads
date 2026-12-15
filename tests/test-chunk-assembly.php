@@ -249,7 +249,7 @@ class Test_BFU_Chunk_Assembly extends BFU_TestCase {
 		$path = $this->bfu()->chunk_path( 'movie.mp4' );
 
 		$this->assertSame(
-			sprintf( '%s/%d-%s.part', $this->temp_dir, get_current_blog_id(), sha1( 'movie.mp4' ) ),
+			sprintf( '%s/%d-%d-%s.part', $this->temp_dir, get_current_blog_id(), get_current_user_id(), hash_hmac( 'sha256', get_current_blog_id() . '|' . get_current_user_id() . '|movie.mp4', wp_salt() ) ),
 			$path
 		);
 	}

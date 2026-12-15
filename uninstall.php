@@ -33,4 +33,5 @@ if ( is_array( $files ) ) {
 		@unlink( $file );
 	}
 }
+@unlink( $bfu_temp_dir . '/.htaccess' ); // glob() above skips dotfiles.
 @rmdir( $bfu_temp_dir );

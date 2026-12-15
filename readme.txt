@@ -144,6 +144,16 @@ If you can upload it to the WordPress media library, Big File Uploads can proces
 
 No. [Infinite Uploads](https://wordpress.org/plugins/infinite-uploads/) is an optional service to offload your media files to the cloud and make your WordPress website storage infinitely scalable. Perfect for sites that need to store many large file uploads.
 
+= Where are files kept while they upload, and how do I protect that folder on nginx? =
+
+While a file uploads, its pieces are put back together in wp-content/bfu-temp/ and moved into your media library when the last piece arrives. The plugin adds .htaccess and web.config (IIS) files that block direct downloads from that folder. Apache and LiteSpeed Enterprise use the bundled .htaccess file. nginx and OpenLiteSpeed ignore it and need a server rule. On nginx, add this to your site's server block and reload nginx:
+
+`location ^~ /wp-content/bfu-temp/ { deny all; }`
+
+On OpenLiteSpeed, add an equivalent deny for that folder in the server or vhost config.
+
+If your site uses a different content folder, change the path to match.
+
 = How can I report security bugs? =
 
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/wordpress/plugin/tuxedo-big-file-uploads/vdp)
